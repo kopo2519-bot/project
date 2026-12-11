@@ -1,0 +1,124 @@
+// Tic-Tac-Toe (X-O) - Project P3
+// Concepts: 2D arrays, loops, input validation, separating logic from printing
+
+#include <iostream>
+#include <limits>
+using namespace std;
+
+const int SIZE = 3;
+
+// ---------- Game logic ----------
+
+// Fill the board with spaces (empty cells)
+void initBoard(char board[SIZE][SIZE]) {
+    for (int i = 0; i < SIZE; i++)
+        for (int j = 0; j < SIZE; j++)
+            board[i][j] = ' ';
+}
+
+// A move is valid if inside the board and the cell is empty
+bool isValid(const char board[SIZE][SIZE], int r, int c) {
+    if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return false;
+    return board[r][c] == ' ';
+}
+
+// Check rows, columns and both diagonals for the given symbol
+bool checkWin(const char board[SIZE][SIZE], char sym) {
+    // rows and columns
+    for (int i = 0; i < SIZE; i++) {
+        if (board[i][0] == sym && board[i][1] == sym && board[i][2] == sym) return true;
+        if (board[0][i] == sym && board[1][i] == sym && board[2][i] == sym) return true;
+    }
+    // diagonals
+    if (board[0][0] == sym && board[1][1] == sym && board[2][2] == sym) return true;
+    if (board[0][2] == sym && board[1][1] == sym && board[2][0] == sym) return true;
+    return false;
+}
+
+// Draw: no empty cells left
+bool isFull(const char board[SIZE][SIZE]) {
+    for (int i = 0; i < SIZE; i++)
+        for (int j = 0; j < SIZE; j++)
+            if (board[i][j] == ' ') return false;
+    return true;
+}
+
+// ---------- Display ----------
+
+void printBoard(const char board[SIZE][SIZE]) {
+    cout << "\n     0   1   2\n";
+    for (int i = 0; i < SIZE; i++) {
+        cout << "  " << i << "  ";
+        for (int j = 0; j < SIZE; j++) {
+            cout << board[i][j];
+            if (j < SIZE - 1) cout << " | ";
+        }
+        cout << "\n";
+        if (i < SIZE - 1) cout << "    ---+---+---\n";
+    }
+    cout << "\n";
+}
+
+// ---------- Input ----------
+
+// Read an integer safely (handles non-numeric input)
+bool readInt(int &value) {
+    if (cin >> value) return true;
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    return false;
+}
+
+// Ask the player for a valid move
+void getMove(const char board[SIZE][SIZE], char player, int &r, int &c) {
+    while (true) {
+        cout << "Player " << player << " - enter row and column (0-2): ";
+        if (!readInt(r) || !readInt(c)) {
+            cout << "Invalid input! Please enter two numbers.\n";
+            continue;
+        }
+        if (isValid(board, r, c)) return;
+        cout << "Invalid move! Cell is outside the board or already taken.\n";
+    }
+}
+
+// ---------- One full game ----------
+
+void playGame() {
+    char board[SIZE][SIZE];
+    initBoard(board);
+    char current = 'X';
+
+    while (true) {
+        printBoard(board);
+
+        int r, c;
+        getMove(board, current, r, c);
+        board[r][c] = current;
+
+        if (checkWin(board, current)) {
+            printBoard(board);
+            cout << "*** Player " << current << " wins! ***\n";
+            return;
+        }
+        if (isFull(board)) {
+            printBoard(board);
+            cout << "*** It's a draw! ***\n";
+            return;
+        }
+        current = (current == 'X') ? 'O' : 'X';
+    }
+}
+
+int main() {
+    char again;
+    cout << "===== Tic-Tac-Toe =====\n";
+    do {
+        playGame();
+        cout << "Play again? (y/n): ";
+        cin >> again;
+    } while (again == 'y' || again == 'Y');
+
+    cout << "Thanks for playing!\n";
+    return 0;
+}
